@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier 3 : Outils et prompts</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #1a1a2e;
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    min-height: 100vh;
+    padding: 20px;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+        radial-gradient(circle at 20% 50%, rgba(56, 239, 125, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(17, 153, 142, 0.15) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+    animation: backgroundShift 15s ease infinite;
+}
+
+@keyframes backgroundShift { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+@keyframes rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes gradientFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+
+.container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+
+.header {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 50px 40px;
+    text-align: center;
+    border-radius: 25px;
+    margin-bottom: 40px;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.5);
+    animation: slideDown 0.8s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+    animation: rotate 20s linear infinite;
+}
+
+.header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, #f093fb, #f5576c, #667eea, #764ba2);
+    background-size: 200% 100%;
+    animation: gradientFlow 3s linear infinite;
+}
+
+.header h1 {
+    font-size: 2.8em;
+    margin-bottom: 15px;
+    text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+    position: relative;
+    z-index: 1;
+    font-weight: 700;
+}
+
+.section {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 35px;
+    margin-bottom: 30px;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    animation: fadeInUp 0.8s ease-out;
+    transition: all 0.4s ease;
+}
+
+.section:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+
+.section h2 {
+    color: #f5576c;
+    margin-bottom: 25px;
+    font-size: 2em;
+    border-bottom: 4px solid #f093fb;
+    padding-bottom: 15px;
+    font-weight: 700;
+}
+
+.warning {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+    padding: 25px;
+    border-left: 6px solid #ff6b6b;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.2);
+}
+
+.warning h3 { color: #d63031; margin-bottom: 15px; font-size: 1.3em; }
+
+.activity {
+    border: 2px solid #e0e0e0;
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #fafafa 0%, #f0f0f0 100%);
+    transition: all 0.4s ease;
+}
+
+.activity:hover { border-color: #f093fb; box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3); }
+
+.tool-category { margin-bottom: 40px; }
+
+.tool-category h3 {
+    color: white;
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    padding: 15px 25px;
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(46, 204, 113, 0.4);
+    display: inline-block;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.tool-card {
+    background: white;
+    border-radius: 18px;
+    border: 2px solid #e0e0e0;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    position: relative;
+    overflow: hidden;
+}
+
+.tool-card:hover {
+    border-color: #f093fb;
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 25px 50px rgba(240, 147, 251, 0.5);
+}
+
+.tool-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px 15px;
+    text-decoration: none;
+    color: #2c3e50;
+    transition: all 0.4s ease;
+}
+
+.tool-card:hover .tool-link { color: #f5576c; }
+
+.tool-icon {
+    font-size: 2.8em;
+    margin-bottom: 10px;
+    transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.tool-card:hover .tool-icon { transform: scale(1.25) rotate(-5deg); }
+
+.tool-name { font-weight: 700; font-size: 1.05em; margin-bottom: 8px; }
+.tool-desc { font-size: 0.85em; opacity: 0.7; }
+
+.info-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.4s ease;
+    z-index: 10;
+}
+
+.info-btn:hover { transform: scale(1.2) rotate(180deg); }
+
+.tool-info {
+    display: none;
+    background: linear-gradient(135deg, #e8f8f5 0%, #d5f4e6 100%);
+    padding: 20px;
+    border-top: 3px solid #f093fb;
+    font-size: 0.9em;
+    color: #2c3e50;
+}
+
+.tool-info.show { display: block; }
+
+.btn {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 8px;
+    transition: all 0.4s ease;
+    box-shadow: 0 6px 20px rgba(240, 147, 251, 0.4);
+}
+
+.btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 10px 30px rgba(240, 147, 251, 0.6); }
+
+.result {
+    margin-top: 20px;
+    padding: 25px;
+    background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+    border-radius: 15px;
+    display: none;
+    border-left: 6px solid #00b894;
+}
+
+.result.show { display: block; animation: slideIn 0.5s ease-out; }
+
+.matching-exercise {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin: 25px 0;
+}
+
+.matching-column {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 25px;
+    border-radius: 15px;
+    border: 2px solid #e0e0e0;
+}
+
+.matching-item {
+    background: white;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.matching-item:hover { transform: translateX(5px); border-color: #2ecc71; }
+.matching-item.selected { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); color: white; }
+.matching-item.correct { background: linear-gradient(135deg, #00b894 0%, #00cec9 100%); color: white; }
+.matching-item.incorrect { background: linear-gradient(135deg, #ff7675 0%, #d63031 100%); color: white; }
+
+.prompt-card {
+    background: linear-gradient(135deg, #fff5e6 0%, #ffe0b2 100%);
+    padding: 25px;
+    border-radius: 15px;
+    margin: 20px 0;
+    border-left: 6px solid #ff9800;
+    box-shadow: 0 6px 20px rgba(255, 152, 0, 0.2);
+}
+
+.prompt-card h4 { color: #e65100; margin-bottom: 15px; font-size: 1.3em; }
+
+.prompt-example {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 12px;
+    font-family: 'Courier New', monospace;
+    border-left: 4px solid #f093fb;
+}
+
+@media (max-width: 768px) {
+    .header h1 { font-size: 2em; }
+    .matching-exercise { grid-template-columns: 1fr; }
+    .tool-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🧩 Atelier 3 : Outils et prompts</h1>
+    </div>
+
+    <div class="section">
+        <div class="warning">
+            <h3>⚠️ Préambule éthique et sécurité - CRUCIAL !</h3>
+            <p><strong>Avant de tester une IA générative, rappelons les règles ESSENTIELLES :</strong></p>
+            <p style="margin: 15px 0; font-size: 1.1em; line-height: 1.8;">
+                Les IA génératives <strong>collectent et utilisent les données</strong> que vous leur fournissez pour s'entraîner et s'améliorer. 
+                <strong style="color: #d63031;">Tout ce que vous partagez peut être réutilisé, analysé ou stocké.</strong>
+            </p>
+            <ul style="line-height: 2; margin-top: 15px;">
+                <li><strong>❌ NE JAMAIS donner d'informations personnelles (par exemple) :</strong>
+                    <ul style="margin-left: 30px; margin-top: 5px;">
+                        <li>Noms, prénoms, adresses d'élèves ou collègues</li>
+                        <li>Nom de votre établissement scolaire</li>
+                        <li>Vos propres coordonnées personnelles</li>
+                    </ul>
+                </li>
+                <li><strong>❌ NE JAMAIS partager de documents sensibles (par exemple) :</strong>
+                    <ul style="margin-left: 30px; margin-top: 5px;">
+                        <li>Copies d'élèves avec noms</li>
+                        <li>Bulletins scolaires ou rapports individuels</li>
+                        <li>Données médicales, PAI, PPS</li>
+                        <li>Listes de classes nominatives</li>
+                    </ul>
+                </li>
+                <li><strong>✅ Utiliser une adresse mail dédiée et transparente</strong> si un compte est nécessaire :
+                    <ul style="margin-left: 30px; margin-top: 5px;">
+                        <li>Créez une adresse SANS données personnelles (ex: "prof.ia.test@gmail.com")</li>
+                        <li>Évitez votre mail personnel ou professionnel</li>
+                        <li>Privilégiez un alias ou une adresse jetable</li>
+                    </ul>
+                </li>
+            </ul>
+            <p style="margin-top: 20px; padding: 15px; background: rgba(214, 48, 49, 0.1); border-radius: 8px; font-weight: bold;">
+                🔐 <strong>Règle d'or :</strong> Si vous ne voulez pas que l'information se retrouve publique un jour, NE LA PARTAGEZ PAS avec une IA.
+            </p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>1. Panorama des outils d'IA générative</h2>
+        <div class="activity">
+            <div class="tool-category">
+                <h3>🤖 Grands modèles de langage</h3>
+                <div class="tool-grid">
+                    <div class="tool-card">
+                        <a href="https://chat.openai.com" target="_blank" class="tool-link">
+                            <div class="tool-icon">🗽</div>
+                            <div class="tool-name">ChatGPT</div>
+                            <div class="tool-desc">OpenAI - USA</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('chatgpt')">ℹ️</button>
+                        <div id="info-chatgpt" class="tool-info">
+                            <strong>Limite gratuite :</strong> GPT-4o mini illimité, GPT-4o limité (40 msg/3h)<br>
+                            <strong>🎯 Excellence :</strong> Polyvalent, conversation naturelle<br>
+                            <strong>🖼️ Images :</strong> Oui (DALL-E intégré avec GPT-4o)<br>
+                            <strong>🔒 RGPD :</strong> Non (données USA)
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://gemini.google.com" target="_blank" class="tool-link">
+                            <div class="tool-icon">🗽</div>
+                            <div class="tool-name">Gemini</div>
+                            <div class="tool-desc">Google - USA</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('gemini')">ℹ️</button>
+                        <div id="info-gemini" class="tool-info">
+                            <strong>Limite gratuite :</strong> Gemini 1.5 Flash illimité<br>
+                            <strong>🎯 Excellence :</strong> Multimodal (texte+image+vidéo), recherche web<br>
+                            <strong>🖼️ Images :</strong> Oui (Imagen 3 intégré)<br>
+                            <strong>🔒 RGPD :</strong> Non (données Google USA)
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://claude.ai" target="_blank" class="tool-link">
+                            <div class="tool-icon">🗽</div>
+                            <div class="tool-name">Claude</div>
+                            <div class="tool-desc">Anthropic - USA</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('claude')">ℹ️</button>
+                        <div id="info-claude" class="tool-info">
+                            <strong>Limite gratuite :</strong> ~50 messages/jour (Claude Sonnet)<br>
+                            <strong>🎯 Excellence :</strong> Analyse complexe, code, raisonnement éthique<br>
+                            <strong>🖼️ Images :</strong> Non (lecture d'images uniquement)<br>
+                            <strong>🔒 RGPD :</strong> Non (données USA)
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://mistral.ai" target="_blank" class="tool-link">
+                            <div class="tool-icon">🥐</div>
+                            <div class="tool-name">Mistral AI</div>
+                            <div class="tool-desc">France</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('mistral')">ℹ️</button>
+                        <div id="info-mistral" class="tool-info">
+                            <strong>Limite gratuite :</strong> Généreux, pas de limite stricte publiée<br>
+                            <strong>🎯 Excellence :</strong> Français, rapidité, sobriété énergétique<br>
+                            <strong>🖼️ Images :</strong> Non<br>
+                            <strong>🔒 RGPD :</strong> Oui ✅ (IA française, conforme RGPD)
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://chat.deepseek.com" target="_blank" class="tool-link">
+                            <div class="tool-icon">🐼</div>
+                            <div class="tool-name">DeepSeek</div>
+                            <div class="tool-desc">Chine</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('deepseek')">ℹ️</button>
+                        <div id="info-deepseek" class="tool-info">
+                            <strong>Limite gratuite :</strong> Illimité, sans inscription<br>
+                            <strong>🎯 Excellence :</strong> Code, mathématiques, raisonnement logique<br>
+                            <strong>🖼️ Images :</strong> Non<br>
+                            <strong>🔒 RGPD :</strong> Non (IA chinoise, données Chine)
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://www.perplexity.ai" target="_blank" class="tool-link">
+                            <div class="tool-icon">🗽</div>
+                            <div class="tool-name">Perplexity</div>
+                            <div class="tool-desc">USA</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('perplexity')">ℹ️</button>
+                        <div id="info-perplexity" class="tool-info">
+                            <strong>Limite gratuite :</strong> Recherches illimitées, 5 Pro/jour avec compte<br>
+                            <strong>🎯 Excellence :</strong> Recherche web, sources citées, actualités<br>
+                            <strong>🖼️ Images :</strong> Oui (génération via Pro)<br>
+                            <strong>🔒 RGPD :</strong> Non (données USA)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-category">
+                <h3>🎨 Génération d'images</h3>
+                <div class="tool-grid">
+                    <div class="tool-card">
+                        <a href="https://ideogram.ai" target="_blank" class="tool-link">
+                            <div class="tool-icon">🖼️</div>
+                            <div class="tool-name">Ideogram</div>
+                            <div class="tool-desc">Images + texte</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('ideogram')">ℹ️</button>
+                        <div id="info-ideogram" class="tool-info">
+                            <strong>Plan gratuit :</strong> 25 générations/jour<br>
+                            <strong>✅ Avantages :</strong> Excellent pour intégrer du TEXTE dans les images (affiches, panneaux)<br>
+                            <strong>⚠️ Limites :</strong> Limité à 25/jour, nécessite inscription
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://www.craiyon.com" target="_blank" class="tool-link">
+                            <div class="tool-icon">🎨</div>
+                            <div class="tool-name">Craiyon</div>
+                            <div class="tool-desc">Simple</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('craiyon')">ℹ️</button>
+                        <div id="info-craiyon" class="tool-info">
+                            <strong>Plan gratuit :</strong> Illimité sans inscription<br>
+                            <strong>✅ Avantages :</strong> Vraiment gratuit, pas de compte, rapide<br>
+                            <strong>⚠️ Limites :</strong> Qualité basique, publicités, résolution faible
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://www.bing.com/images/create" target="_blank" class="tool-link">
+                            <div class="tool-icon">🎭</div>
+                            <div class="tool-name">Bing Create</div>
+                            <div class="tool-desc">DALL-E 3</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('bing')">ℹ️</button>
+                        <div id="info-bing" class="tool-info">
+                            <strong>Plan gratuit :</strong> 15 générations rapides/jour<br>
+                            <strong>✅ Avantages :</strong> Utilise DALL-E 3 (OpenAI), qualité excellente, compte Microsoft gratuit<br>
+                            <strong>⚠️ Limites :</strong> 15/jour, parfois file d'attente, censure stricte
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://perchance.org/ai-text-to-image-generator" target="_blank" class="tool-link">
+                            <div class="tool-icon">🎲</div>
+                            <div class="tool-name">Perchance</div>
+                            <div class="tool-desc">Générateur IA</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('perchance')">ℹ️</button>
+                        <div id="info-perchance" class="tool-info">
+                            <strong>Limite gratuite :</strong> Illimité sans compte<br>
+                            <strong>🎯 Excellence :</strong> Génération rapide, multiples styles<br>
+                            <strong>🔒 RGPD :</strong> Pas de compte requis (anonyme)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-category">
+                <h3>🎵 Audio et musique</h3>
+                <div class="tool-grid">
+                    <div class="tool-card">
+                        <a href="https://www.suno.ai" target="_blank" class="tool-link">
+                            <div class="tool-icon">🎼</div>
+                            <div class="tool-name">Suno</div>
+                            <div class="tool-desc">Chansons</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('suno')">ℹ️</button>
+                        <div id="info-suno" class="tool-info">
+                            <strong>Plan gratuit :</strong> 50 crédits/jour (≈10 chansons)<br>
+                            <strong>✅ Avantages :</strong> Génère musique COMPLÈTE avec paroles, voix et instruments. Impressionnant !<br>
+                            <strong>⚠️ Limites :</strong> Compte requis, droits d'utilisation à vérifier pour usage public
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://elevenlabs.io" target="_blank" class="tool-link">
+                            <div class="tool-icon">🎙️</div>
+                            <div class="tool-name">ElevenLabs</div>
+                            <div class="tool-desc">Voix IA</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('elevenlabs')">ℹ️</button>
+                        <div id="info-elevenlabs" class="tool-info">
+                            <strong>Plan gratuit :</strong> 10 000 caractères/mois<br>
+                            <strong>✅ Avantages :</strong> Voix ultra-réalistes, multilingue, clonage de voix<br>
+                            <strong>⚠️ Limites :</strong> 10k caractères = ~20min audio/mois, compte obligatoire
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tool-category">
+                <h3>📊 Présentations</h3>
+                <div class="tool-grid">
+                    <div class="tool-card">
+                        <a href="https://gamma.app" target="_blank" class="tool-link">
+                            <div class="tool-icon">📽️</div>
+                            <div class="tool-name">Gamma</div>
+                            <div class="tool-desc">Slides IA</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('gamma')">ℹ️</button>
+                        <div id="info-gamma" class="tool-info">
+                            <strong>Plan gratuit :</strong> 400 crédits IA à l'inscription<br>
+                            <strong>✅ Avantages :</strong> Crée des présentations complètes à partir d'un prompt. Gain de temps énorme<br>
+                            <strong>⚠️ Limites :</strong> Crédits limités (puis payant), design parfois générique
+                        </div>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <a href="https://www.canva.com/ai-image-generator" target="_blank" class="tool-link">
+                            <div class="tool-icon">🎨</div>
+                            <div class="tool-name">Canva AI</div>
+                            <div class="tool-desc">Design</div>
+                        </a>
+                        <button class="info-btn" onclick="toggleInfo('canva')">ℹ️</button>
+                        <div id="info-canva" class="tool-info">
+                            <strong>Plan gratuit :</strong> 50 générations/jour<br>
+                            <strong>✅ Avantages :</strong> Intégré aux outils Canva, facile d'utilisation, templates éducatifs<br>
+                            <strong>⚠️ Limites :</strong> Moins performant que les IA dédiées images
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px; padding: 25px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-radius: 15px; border-left: 6px solid #2196f3;">
+                <h4 style="color: #1565c0; margin-bottom: 15px;">💡 Comment fonctionnent ces outils ?</h4>
+                <p style="line-height: 1.8;">
+                    Toutes ces <strong>IA génératives</strong> fonctionnent sur le même principe : vous leur donnez une <strong>instruction écrite</strong> 
+                    (appelée <strong>"prompt"</strong>), et elles génèrent du contenu en réponse (texte, image, son, présentation...). 
+                    <br><br>
+                    <strong>La qualité de votre résultat dépend directement de la qualité de votre prompt !</strong> 
+                    C'est pourquoi il est essentiel d'apprendre à bien formuler ses demandes. 
+                    Découvrons maintenant ce qu'est un prompt et comment l'optimiser... 👉
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>2. Qu'est-ce qu'un prompt ?</h2>
+        <div class="activity">
+            <p>Un <strong>prompt</strong> est l'instruction donnée à une IA pour obtenir une réponse. La qualité de la formulation détermine la qualité du résultat.</p>
+            <div style="margin-top: 20px; padding: 20px; background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border-radius: 12px; border-left: 6px solid #2196f3;">
+                <p><strong>💡 Astuce pro :</strong> Donner un <strong>exemple concret</strong> de ce que vous attendez améliore considérablement la qualité de la réponse. L'IA comprend mieux le format, le ton et le niveau de détail souhaités.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>3. Exercice : Matching sur le prompt engineering</h2>
+        <div class="activity">
+            <p><strong>Associez chaque terme à sa définition.</strong> Ce sont les <strong>étapes essentielles</strong> pour obtenir un bon résultat de prompt :</p>
+            <div class="matching-exercise">
+                <div class="matching-column">
+                    <p><strong>Termes</strong></p>
+                    <div class="matching-item" onclick="selectItem(this)" data-id="persona">👥 Persona</div>
+                    <div class="matching-item" onclick="selectItem(this)" data-id="contexte">🎯 Contexte</div>
+                    <div class="matching-item" onclick="selectItem(this)" data-id="format">📋 Format</div>
+                    <div class="matching-item" onclick="selectItem(this)" data-id="contraintes">⚙️ Contraintes</div>
+                    <div class="matching-item" onclick="selectItem(this)" data-id="style">🎨 Style</div>
+                </div>
+                <div class="matching-column">
+                    <p><strong>Définitions</strong></p>
+                    <div class="matching-item" onclick="selectItem(this)" data-answer="format">Type de réponse (liste, histoire...)</div>
+                    <div class="matching-item" onclick="selectItem(this)" data-answer="persona">À qui s'adresse la réponse ?</div>
+                    <div class="matching-item" onclick="selectItem(this)" data-answer="style">Ton de la réponse</div>
+                    <div class="matching-item" onclick="selectItem(this)" data-answer="contexte">Cadre d'utilisation</div>
+                    <div class="matching-item" onclick="selectItem(this)" data-answer="contraintes">Limites spécifiques</div>
+                </div>
+            </div>
+            <button class="btn" onclick="checkMatching()">Vérifier</button>
+            <div id="matching-result" class="result"></div>
+            
+            <div id="matching-summary" style="display: none; margin-top: 30px; padding: 30px; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-radius: 15px; border-left: 6px solid #4caf50;">
+                <h3 style="color: #2e7d32; margin-bottom: 25px;">📚 Résumé des 5 éléments essentiels d'un prompt efficace</h3>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4 style="color: #f5576c; margin-bottom: 10px;">1. 👥 Persona</h4>
+                    <p><strong>Définition :</strong> Le <strong>persona</strong> désigne <strong>le destinataire</strong> de la réponse de l'IA. Il définit <em>qui</em> va lire, utiliser ou recevoir le contenu généré, ce qui influence le vocabulaire, le niveau de complexité et les références culturelles.</p>
+                    <p><strong>Pourquoi c'est important ?</strong> Une réponse adaptée à un <strong>élève de primaire</strong> ne sera pas la même que pour un <strong>chercheur universitaire</strong> ou un <strong>client professionnel</strong>. Le persona permet à l'IA d'ajuster son ton, ses exemples et sa profondeur.</p>
+                    <p><strong>Exemples :</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><em>"Pour un <strong>élève de CM2</strong>"</em> → Langage simple, métaphores, exemples du quotidien.</li>
+                        <li><em>"Pour un <strong>ingénieur en aérospatiale</strong>"</em> → Termes techniques, données précises, schémas complexes.</li>
+                        <li><em>"Pour un <strong>parent qui aide son enfant en devoirs</strong>"</em> → Explications pas à pas, conseils pratiques.</li>
+                    </ul>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4 style="color: #f5576c; margin-bottom: 10px;">2. 🎯 Contexte</h4>
+                    <p><strong>Définition :</strong> Le <strong>contexte</strong> est le <strong>cadre situationnel</strong> dans lequel la réponse sera utilisée. Il précise <em>pourquoi</em> la demande est faite, <em>où</em> et <em>dans quel but</em> le contenu sera exploité.</p>
+                    <p><strong>Pourquoi c'est important ?</strong> Sans contexte, l'IA peut fournir une réponse générique ou inadaptée. Le contexte ancre la réponse dans une réalité pratique.</p>
+                    <p><strong>Exemples :</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><em>"Dans le cadre d'un <strong>cours d'introduction à la biologie</strong> pour des lycéens."</em></li>
+                        <li><em>"Pour préparer une <strong>réunion de projet</strong> avec des partenaires internationaux."</em></li>
+                        <li><em>"Pour un <strong>article de blog</strong> sur les énergies renouvelables, destiné au grand public."</em></li>
+                    </ul>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4 style="color: #f5576c; margin-bottom: 10px;">3. 📋 Format</h4>
+                    <p><strong>Définition :</strong> Le <strong>format</strong> indique <strong>la structure ou la forme</strong> que doit prendre la réponse. Il guide l'IA sur <em>comment organiser</em> l'information (liste, tableau, récit, dialogue, etc.).</p>
+                    <p><strong>Pourquoi c'est important ?</strong> Une information présentée sous forme de <strong>fiche synthétique</strong> n'a pas le même impact que sous forme de <strong>récit</strong> ou de <strong>quiz interactif</strong>.</p>
+                    <p><strong>Exemples :</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><em>"Une <strong>liste à puces</strong> des 5 étapes clés."</em></li>
+                        <li><em>"Un <strong>dialogue</strong> entre deux personnages pour illustrer le concept."</em></li>
+                        <li><em>"Un <strong>tableau comparatif</strong> avec 3 colonnes : avantages, inconvénients, exemples."</em></li>
+                    </ul>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4 style="color: #f5576c; margin-bottom: 10px;">4. ⚙️ Contraintes</h4>
+                    <p><strong>Définition :</strong> Les <strong>contraintes</strong> sont des <strong>limites ou règles précises</strong> à respecter : longueur, éléments obligatoires, interdits, ou ressources à utiliser.</p>
+                    <p><strong>Pourquoi c'est important ?</strong> Elles évitent les réponses trop longues, hors sujet ou incomplètes, et cadrent la créativité de l'IA.</p>
+                    <p><strong>Exemples :</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><em>"En <strong>moins de 300 mots</strong>."</em></li>
+                        <li><em>"Avec <strong>3 exemples concrets</strong>, dont un tiré de l'actualité."</em></li>
+                        <li><em>"Sans utiliser le terme 'métabolisme' (remplace-le par 'transformation')."</em></li>
+                        <li><em>"En t'appuyant sur <strong>le document joint</strong> (fichier PDF)."</em></li>
+                    </ul>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px;">
+                    <h4 style="color: #f5576c; margin-bottom: 10px;">5. 🎨 Style</h4>
+                    <p><strong>Définition :</strong> Le <strong>style</strong> définit <strong>le ton, l'ambiance ou l'approche</strong> de la réponse. Il peut être formel, décontracté, humoristique, poétique, technique, etc.</p>
+                    <p><strong>Pourquoi c'est important ?</strong> Le style influence l'engagement et la compréhension. Un ton <strong>trop technique</strong> peut perdre un public novice, tandis qu'un style <strong>trop léger</strong> peut manquer de crédibilité dans un contexte professionnel.</p>
+                    <p><strong>Exemples :</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><em>"Un <strong>ton enthousiaste et motivant</strong>, comme un coach sportif."</em></li>
+                        <li><em>"Un <strong>style journalistique</strong>, neutre et factuel."</em></li>
+                        <li><em>"Une <strong>approche narrative</strong>, comme une histoire pour enfants."</em></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>4. Expérimentation textuelle</h2>
+        <div class="activity">
+            <h3>🧪 Testez la différence entre un prompt simple et un prompt optimisé</h3>
+            <p><strong>Outils recommandés pour tester :</strong></p>
+            <div style="margin: 20px 0; padding: 20px; background: white; border-radius: 10px;">
+                <p><strong>Sans compte :</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>🦆 <a href="https://duckduckgo.com/?q=DuckDuckGo+AI+Chat&ia=chat" target="_blank" style="color: #f5576c; font-weight: bold;">DuckDuckGo AI Chat</a> (ChatGPT sans connexion, Le Chat de Mistral)</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>Avec compte :</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>💬 <a href="https://chat.openai.com" target="_blank" style="color: #f5576c; font-weight: bold;">ChatGPT avec connexion</a>, <a href="https://claude.ai" target="_blank" style="color: #f5576c; font-weight: bold;">Claude</a>, <a href="https://mistral.ai" target="_blank" style="color: #f5576c; font-weight: bold;">Mistral</a> / <a href="https://gemini.google.com" target="_blank" style="color: #f5576c; font-weight: bold;">Gemini</a> (plus de fonctionnalités)</li>
+                </ul>
+            </div>
+            <button class="btn" onclick="showTextPrompt('simple')">Prompt simple</button>
+            <button class="btn" onclick="showTextPrompt('engineered')">Prompt optimisé</button>
+            <div id="text-prompt-simple" class="result">
+                <p><em>« Qu'est-ce que la photosynthèse ? »</em></p>
+                <p><small>Résultat attendu : réponse générique et technique</small></p>
+            </div>
+            <div id="text-prompt-engineered" class="result">
+                <p><em>« Explique la photosynthèse à un élève de CM2, comme si c'était une recette de cuisine, en 4 étapes. »</em></p>
+                <p><small>Résultat attendu : réponse adaptée, structurée et engageante</small></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>4 bis. Expérimentation images</h2>
+        <div class="activity">
+            <h3>🎨 Testez la différence entre IA sans compte vs avec compte</h3>
+            <p><strong>Outils recommandés pour tester :</strong></p>
+            <div style="margin: 20px 0; padding: 20px; background: white; border-radius: 10px;">
+                <p><strong>Sans compte :</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>🎨 <a href="https://www.craiyon.com" target="_blank" style="color: #f5576c; font-weight: bold;">Craiyon</a> (simple et rapide)</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>Avec compte :</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>🎭 <a href="https://gemini.google.com" target="_blank" style="color: #f5576c; font-weight: bold;">Nano Banana (Gemini)</a> - qualité professionnelle, gratuit généreux</li>
+                </ul>
+            </div>
+            <div class="prompt-card">
+                <h4>Exemple de prompt image</h4>
+                <div class="prompt-example">
+                    "Une illustration pédagogique montrant le cycle de l'eau, style dessin animé coloré, adapté pour des enfants de 8-10 ans"
+                </div>
+            </div>
+            <p><small>💡 Observez la différence de qualité, de détails et de pertinence pédagogique entre les deux outils.</small></p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>6. Le RAG pour les enseignants : vos cours + l'IA</h2>
+        <div class="activity">
+            <h3>🤔 Qu'est-ce que le RAG ?</h3>
+            <p><strong>RAG = Retrieval-Augmented Generation</strong> (Génération augmentée par récupération)</p>
+            <p>En termes simples : vous donnez vos documents à l'IA, qui peut ensuite répondre à vos questions en se basant sur VOS contenus.</p>
+            
+            <div style="margin: 25px 0; padding: 25px; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-radius: 15px; border-left: 6px solid #4caf50;">
+                <h4 style="color: #2e7d32; margin-bottom: 15px;">✅ Intérêts pédagogiques du RAG</h4>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li><strong>Créer des exercices cohérents</strong> avec votre progression pédagogique</li>
+                    <li><strong>Générer des évaluations</strong> basées sur ce que vous avez réellement enseigné</li>
+                    <li><strong>Adapter vos cours existants</strong> à différents niveaux (différenciation)</li>
+                    <li><strong>Créer des révisions personnalisées</strong> pour vos élèves</li>
+                    <li><strong>Gagner du temps</strong> en réutilisant intelligemment vos ressources</li>
+                </ul>
+            </div>
+
+            <div style="margin: 25px 0; padding: 25px; background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border-radius: 15px; border-left: 6px solid #ff9800;">
+                <h4 style="color: #e65100; margin-bottom: 15px;">🛠️ Outils RAG gratuits pour enseignants</h4>
+                <p style="margin-bottom: 15px;"><strong>LLM avec upload de fichiers :</strong></p>
+                <ul style="margin-left: 20px; margin-bottom: 20px;">
+                    <li><strong>Claude</strong> (Anthropic) - Jusqu'à 5 fichiers simultanés</li>
+                    <li><strong>ChatGPT</strong> (OpenAI) - PDF, docs, images</li>
+                    <li><strong>Gemini</strong> (Google) - Intégration Google Drive</li>
+                    <li><strong>DeepSeek</strong> - Upload de documents</li>
+                    <li><strong>Mistral AI</strong> (Le Chat) - Fichiers PDF et texte</li>
+                </ul>
+                <p style="margin-bottom: 15px;"><strong>Outil spécialisé RAG :</strong></p>
+                <div class="tool-card" style="margin-bottom: 15px;">
+                    <a href="https://notebooklm.google.com" target="_blank" class="tool-link">
+                        <div class="tool-icon">📓</div>
+                        <div class="tool-name">NotebookLM</div>
+                        <div class="tool-desc">Google - RAG</div>
+                    </a>
+                    <button class="info-btn" onclick="toggleInfo('notebooklm')">ℹ️</button>
+                    <div id="info-notebooklm" class="tool-info">
+                        <strong>Plan gratuit :</strong> Jusqu'à 50 sources par notebook<br>
+                        <strong>✅ Avantages :</strong> Spécialisé RAG, répond UNIQUEMENT depuis VOS documents, idéal assistant pédagogique<br>
+                        <strong>⚠️ Limites :</strong> Pas de génération créative hors documents, compte Google requis
+                    </div>
+                </div>
+                <p style="font-size: 0.9em; margin-top: 10px;">Uploadez vos cours (PDF, docs, sites web). L'IA répond en se basant uniquement sur vos documents. Idéal pour créer un assistant pédagogique personnalisé !</p>
+            </div>
+
+            <div class="prompt-card">
+                <h4>💡 Exemple d'utilisation du RAG</h4>
+                <div class="prompt-example">
+                    1️⃣ Uploadez votre cours sur "La Révolution française" dans NotebookLM<br>
+                    2️⃣ Prompt : "À partir de mon cours, crée 10 questions de QCM de difficulté progressive pour évaluer la compréhension des élèves de 4ème"<br>
+                    3️⃣ L'IA génère des questions basées sur VOTRE contenu, pas sur Wikipedia !
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; padding: 20px; background: #fff3cd; border-radius: 10px; border-left: 6px solid #ff6b6b;">
+                <p><strong>⚠️ Rappel sécurité :</strong> N'uploadez JAMAIS de documents contenant des données personnelles d'élèves (copies nominatives, bulletins, etc.). Utilisez uniquement vos contenus pédagogiques anonymes.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>5. 🎮 Atelier pratique : Créez votre prompt parfait !</h2>
+        <div class="activity">
+            <h3>🎯 Défi : Transformez un prompt basique en prompt expert</h3>
+            <p style="margin-bottom: 20px;">Complétez les champs ci-dessous pour construire un prompt optimisé. Plus vous ajoutez de détails, meilleur sera le résultat !</p>
+            
+            <div style="background: white; padding: 25px; border-radius: 15px; margin: 20px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <label style="display: block; margin-bottom: 10px; font-weight: bold; color: #f5576c;">📚 Quel est le sujet de votre prompt ?</label>
+                <input type="text" id="sujet" placeholder="Ex: La photosynthèse, Les fractions, La Révolution française..." style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 20px;">
+                
+                <label style="display: block; margin-bottom: 10px; font-weight: bold; color: #f5576c;">🎓 Niveau des élèves ?</label>
+                <select id="niveau" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 20px;">
+                    <option value="">-- Choisissez un niveau --</option>
+                    <option value="CP-CE1">CP-CE1</option>
+                    <option value="CE2-CM1-CM2">CE2-CM1-CM2</option>
+                    <option value="6ème">6ème</option>
+                    <option value="5ème">5ème</option>
+                    <option value="4ème">4ème</option>
+                    <option value="3ème">3ème</option>
+                    <option value="Seconde">Seconde</option>
+                    <option value="Première">Première</option>
+                    <option value="Terminale">Terminale</option>
+                </select>
+                
+                <label style="display: block; margin-bottom: 10px; font-weight: bold; color: #f5576c;">🎯 Objectif pédagogique ?</label>
+                <select id="objectif" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 20px;">
+                    <option value="">-- Choisissez un objectif --</option>
+                    <option value="créer un plan de cours complet">Créer un plan de cours</option>
+                    <option value="générer des exercices différenciés">Générer des exercices différenciés</option>
+                    <option value="rédiger une synthèse">Rédiger une synthèse</option>
+                    <option value="créer une évaluation formative">Créer une évaluation</option>
+                    <option value="proposer des ressources pédagogiques">Lister des ressources</option>
+                    <option value="concevoir une carte mentale">Créer une carte mentale</option>
+                </select>
+                
+                <label style="display: block; margin-bottom: 10px; font-weight: bold; color: #f5576c;">⚙️ Contraintes particulières ? (optionnel)</label>
+                <input type="text" id="contraintes" placeholder="Ex: en 30 minutes, avec du matériel simple, adapté aux dyslexiques..." style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 20px;">
+                
+                <label style="display: block; margin-bottom: 10px; font-weight: bold; color: #f5576c;">💡 Donnez un exemple de format attendu (optionnel mais recommandé !)</label>
+                <textarea id="exemple" placeholder="Ex: Pour un exercice → 'Exercice 1: Calcule 5+3. Réponse: 8. Explication: ...'&#10;Cela aide l'IA à comprendre exactement ce que vous voulez !" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; min-height: 80px; margin-bottom: 20px;"></textarea>
+                
+                <button class="btn" onclick="genererPrompt()" style="width: 100%; font-size: 18px;">✨ Générer mon prompt optimisé</button>
+            </div>
+            
+            <div id="prompt-genere" style="display: none; background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%); padding: 25px; border-radius: 15px; margin-top: 20px; border-left: 6px solid #00b894;">
+                <h4 style="color: #2e7d32; margin-bottom: 15px;">🎉 Votre prompt optimisé :</h4>
+                <div id="resultat-prompt" style="background: white; padding: 20px; border-radius: 10px; font-family: 'Courier New', monospace; line-height: 1.8; white-space: pre-wrap; border-left: 4px solid #f093fb; cursor: text; user-select: all;"></div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button class="btn" onclick="copierPrompt()">📋 Copier le prompt</button>
+                    <button class="btn" onclick="resetPrompt()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🔄 Nouveau prompt</button>
+                </div>
+                <p style="margin-top: 15px; font-size: 0.9em;"><strong>💡 Conseil :</strong> Testez ce prompt dans ChatGPT, Claude, Gemini ou Mistral AI et comparez les résultats !</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedMatching = null;
+
+function selectItem(element) {
+    if (element.closest('.matching-column').querySelector('p').textContent.includes('Termes')) {
+        document.querySelectorAll('.matching-column:first-child .matching-item').forEach(function(i) {
+            i.classList.remove('selected');
+        });
+        element.classList.add('selected');
+        selectedMatching = element.dataset.id;
+    } else {
+        if (selectedMatching) {
+            var answer = element.dataset.answer;
+            if (selectedMatching === answer) {
+                element.classList.add('correct');
+                document.querySelector('[data-id="' + selectedMatching + '"]').classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                document.querySelector('[data-id="' + selectedMatching + '"]').classList.add('incorrect');
+            }
+            selectedMatching = null;
+        }
+    }
+}
+
+function checkMatching() {
+    var result = document.getElementById('matching-result');
+    var correct = document.querySelectorAll('.matching-item.correct').length / 2;
+    result.innerHTML = '<strong>Résultat :</strong> ' + correct + '/5 associations correctes ! ' + (correct === 5 ? '🎉 Parfait !' : 'Réessayez.');
+    result.classList.add('show');
+    
+    // Afficher le résumé après la vérification
+    document.getElementById('matching-summary').style.display = 'block';
+    document.getElementById('matching-summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showTextPrompt(type) {
+    document.querySelectorAll('#text-prompt-simple, #text-prompt-engineered').forEach(function(el) {
+        el.style.display = 'none';
+        el.classList.remove('show');
+    });
+    document.getElementById('text-prompt-' + type).style.display = 'block';
+    document.getElementById('text-prompt-' + type).classList.add('show');
+}
+
+function toggleInfo(toolId) {
+    var infoElement = document.getElementById('info-' + toolId);
+    var allInfos = document.querySelectorAll('.tool-info');
+    allInfos.forEach(function(info) {
+        if (info !== infoElement) info.classList.remove('show');
+    });
+    infoElement.classList.toggle('show');
+}
+
+function genererPrompt() {
+    var sujet = document.getElementById('sujet').value;
+    var niveau = document.getElementById('niveau').value;
+    var objectif = document.getElementById('objectif').value;
+    var contraintes = document.getElementById('contraintes').value;
+    var exemple = document.getElementById('exemple').value;
+    
+    if (!sujet || !niveau || !objectif) {
+        alert('⚠️ Veuillez remplir au moins le sujet, le niveau et l\'objectif !');
+        return;
+    }
+    
+    var prompt = 'Tu es professeur et tu souhaites ' + objectif + ' sur le thème "' + sujet + '" pour des élèves de ' + niveau + '.';
+    
+    if (contraintes) {
+        prompt += '\n\nContraintes spécifiques : ' + contraintes;
+    }
+    
+    prompt += '\n\nMerci de structurer ta réponse de manière claire et pédagogique, adaptée au niveau ' + niveau + '.';
+    
+    if (exemple) {
+        prompt += '\n\nExemple de format attendu :\n' + exemple;
+    } else {
+        prompt += '\n\n💡 Astuce : Ajoutez un exemple de format attendu pour obtenir un résultat encore plus précis !';
+    }
+    
+    document.getElementById('resultat-prompt').textContent = prompt;
+    document.getElementById('prompt-genere').style.display = 'block';
+    document.getElementById('prompt-genere').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function copierPrompt() {
+    var texte = document.getElementById('resultat-prompt').textContent;
+    navigator.clipboard.writeText(texte).then(function() {
+        alert('✅ Prompt copié dans le presse-papier ! Collez-le dans votre IA préférée.');
+    }).catch(function() {
+        alert('❌ Erreur lors de la copie. Sélectionnez et copiez manuellement le texte.');
+    });
+}
+
+function resetPrompt() {
+    document.getElementById('sujet').value = '';
+    document.getElementById('niveau').value = '';
+    document.getElementById('objectif').value = '';
+    document.getElementById('contraintes').value = '';
+    document.getElementById('exemple').value = '';
+    document.getElementById('prompt-genere').style.display = 'none';
+    document.getElementById('sujet').focus();
+}
+</script>
+</body>
+</html>
